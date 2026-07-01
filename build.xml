@@ -1,0 +1,33 @@
+<project name="cliente-legado" default="deploy" basedir=".">
+
+    <property name="app.name" value="cliente-legado" />
+    <property name="target.dir" value="target" />
+    <property name="war.file" value="${target.dir}/${app.name}.war" />
+    <property name="wildfly.home" value="${user.home}/apps/jbosses/wildfly26" />
+    <property name="deploy.dir" value="${wildfly.home}/standalone/deployments" />
+
+    <target name="clean">
+        <exec executable="mvn" failonerror="true">
+            <arg value="clean" />
+        </exec>
+    </target>
+
+    <target name="package" depends="clean">
+        <exec executable="mvn" failonerror="true">
+            <arg value="package" />
+        </exec>
+    </target>
+
+    <target name="undeploy">
+        <delete file="${deploy.dir}/${app.name}.war" />
+        <delete file="${deploy.dir}/${app.name}.war.deployed" />
+        <delete file="${deploy.dir}/${app.name}.war.failed" />
+        <delete file="${deploy.dir}/${app.name}.war.isdeploying" />
+    </target>
+
+    <target name="deploy" depends="package, undeploy">
+        <copy file="${war.file}" todir="${deploy.dir}" />
+        <echo message="Deploy realizado: ${deploy.dir}/${app.name}.war" />
+    </target>
+
+</project>
