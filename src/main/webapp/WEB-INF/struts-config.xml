@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE struts-config PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 1.3//EN"
+        "http://struts.apache.org/dtds/struts-config_1_3.dtd">
+
+<struts-config>
+
+    <form-beans>
+        <form-bean
+                name="clienteForm"
+                type="br.com.estudo.form.ClienteForm" />
+    </form-beans>
+
+    <action-mappings>
+        <action
+                path="/cliente"
+                type="br.com.estudo.action.ClienteAction"
+                name="clienteForm"
+                scope="request"
+                parameter="metodo"
+                validate="false">
+
+            <forward name="listar" path="/cliente/listar.jsp" />
+            <forward name="formulario" path="/cliente/formulario.jsp" />
+            <forward name="erro" path="/cliente/erro.jsp" />
+        </action>
+    </action-mappings>
+
+    <message-resources parameter="ApplicationResources" />
+
+</struts-config>
