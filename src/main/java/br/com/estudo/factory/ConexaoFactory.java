@@ -9,19 +9,36 @@ import java.sql.SQLException;
 
 public class ConexaoFactory {
 
-    private static final String DATASOURCE_JNDI = "java:/jdbc/ClienteDS";
-//    private static final String DATASOURCE_JNDI = "java:comp/env/jdbc/ClienteDS";
+    private static final String JNDI_JBOSS = "java:/jdbc/ClienteDS";
+    private static final String JNDI_TOMCAT = "java:comp/env/jdbc/ClienteDS";
 
     public Connection obterConexao() throws Exception {
-        try {
-            final Context context = new InitialContext();
-            final DataSource dataSource = (DataSource) context.lookup(DATASOURCE_JNDI);
+        final DataSource dataSource = obterDataSource();
 
+        try {
             return dataSource.getConnection();
-        } catch (NamingException exception) {
-            throw new Exception("Datasource não encontrada no servidor de aplicação.", exception);
         } catch (SQLException exception) {
             throw new Exception("Erro ao obter conexão com o banco de dados.", exception);
+        }
+    }
+
+    private DataSource obterDataSource() throws Exception {
+        try {
+            final Context context = new InitialContext();
+
+            return (DataSource) context.lookup(JNDI_JBOSS);
+        } catch (NamingException exception) {
+            return obterDataSourceTomcat(exception);
+        }
+    }
+
+    private DataSource obterDataSourceTomcat(final NamingException namingException) throws Exception {
+        try {
+            final Context context = new InitialContext();
+
+            return (DataSource) context.lookup(JNDI_TOMCAT);
+        } catch (NamingException exception) {
+            throw new Exception("Datasource não encontrada no JBoss/WildFly nem no Tomcat.", namingException);
         }
     }
 }
